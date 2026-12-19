@@ -1,0 +1,44 @@
+name: iOS Build & TestFlight (macOS Runner)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    env:
+      HAS_APPLE_SECRETS: ${{ secrets.APPLE_TEAM_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - name: Scaffold Capacitor iOS project (landscape locked)
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/ios
+          if [ ! -d ios ]; then npx cap add ios; fi
+          npx cap sync ios
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations array" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationLandscapeLeft" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeRight" "$PLIST"
+
+      - name: Build unsigned simulator archive (when Apple secrets not configured yet)
+        if: env.HAS_APPLE_SECRETS != 'true'
+        run: |
+          echo "Apple Developer secrets are not set yet. Running unsigned compilation check..."
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+
+      - name: Guide for TestFlight / App Store Connect
+        if: env.HAS_APPLE_SECRETS != 'true'
+        run: |
+          echo "Add GitHub Secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY, BUILD_CERT_P12, BUILD_CERT_PASSWORD, PROVISIONING_PROFILE_BASE64."
+          echo "Remember: In App Store Connect -> Pricing and Availability -> EXCLUDE Vietnam."

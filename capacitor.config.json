@@ -1,0 +1,11 @@
+{
+  "appId": "com.ngthanhphong.mortalsjadegourd",
+  "appName": "Mortal's Jade Gourd",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#09100f",
+    "preferredContentMode": "mobile"
+  }
+}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="screen-orientation" content="landscape" />
+    <meta name="theme-color" content="#0d1614" />
+    <title>Mortal's Jade Gourd — Phàm Nhân Ngọc Hồ</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #09100f;
+        color: #f4eedc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Serif", Georgia, serif;
+        touch-action: none;
+      }
+      #game-root {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right)
+          env(safe-area-inset-bottom) env(safe-area-inset-left);
+        background: radial-gradient(circle at 50% 35%, #162624 0%, #09100f 75%);
+      }
+      #game-root canvas {
+        display: block;
+        border-radius: 6px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(183, 155, 91, 0.28);
+      }
+      #rotate-hint {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #0a1211;
+        color: #e8dcc0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        text-align: center;
+        padding: 24px;
+      }
+      #rotate-hint .icon {
+        font-size: 48px;
+        animation: tilt 2.2s ease-in-out infinite;
+      }
+      @keyframes tilt {
+        0%, 100% { transform: rotate(0deg); }
+        45% { transform: rotate(-90deg); }
+        75% { transform: rotate(-90deg); }
+      }
+      @media (max-width: 900px) and (orientation: portrait) {
+        #rotate-hint {
+          display: flex;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-root"></div>
+    <div id="rotate-hint">
+      <div class="icon">📱</div>
+      <div style="font-size: 20px; font-weight: 700; letter-spacing: 0.04em;">
+        Rotate to Landscape / Xoay ngang màn hình
+      </div>
+      <div style="font-size: 14px; opacity: 0.78; max-width: 300px;">
+        Mortal's Jade Gourd is crafted for horizontal 16:9 play.
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
