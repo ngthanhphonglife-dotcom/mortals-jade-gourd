@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, HEX, PALETTE } from '../core/constants';
 import { t } from '../core/i18n';
-import { store } from '../core/state';
+import { realmDisplayName, store } from '../core/state';
 import { sfx } from '../core/audio';
 
 export interface HudCallbacks {
@@ -16,8 +16,7 @@ export interface HudCallbacks {
 }
 
 /**
- * Shared 16:9 Landscape HUD + Touch Virtual Joystick + Thumb Arc Buttons.
- * Supports both mouse/touch (iOS) and keyboard (Web).
+ * Shared 16:9 Landscape HUD + Virtual Joystick + Thumb Action Arc + Map shortcut.
  */
 export class LandscapeHUD {
   private scene: Phaser.Scene;
@@ -39,7 +38,6 @@ export class LandscapeHUD {
   private toastText!: Phaser.GameObjects.Text;
   private toastTimer = 0;
 
-  // Virtual joystick state
   joyVector = new Phaser.Math.Vector2(0, 0);
   private joyBase!: Phaser.GameObjects.Arc;
   private joyKnob!: Phaser.GameObjects.Arc;
@@ -47,24 +45,34 @@ export class LandscapeHUD {
   private joyOrigin = new Phaser.Math.Vector2(118, GAME_HEIGHT - 122);
   private langBtnText!: Phaser.GameObjects.Text;
   private muteBtnText!: Phaser.GameObjects.Text;
+  private badgeText!: Phaser.GameObjects.Text;
+  private badgeFixed?: string;
+  private badgeKey?: Parameters<typeof t>[0];
   private buttonLabels: { btn: Phaser.GameObjects.Text; key: Parameters<typeof t>[0] }[] = [];
 
-  constructor(scene: Phaser.Scene, badgeKey: Parameters<typeof t>[0], cb: HudCallbacks) {
+  constructor(scene: Phaser.Scene, badge: Parameters<typeof t>[0] | string, cb: HudCallbacks, isRawBadge = false) {
     this.scene = scene;
     this.cb = cb;
+    if (isRawBadge) this.badgeFixed = badge;
+    else this.badgeKey = badge as Parameters<typeof t>[0];
     this.root = scene.add.container(0, 0).setDepth(500).setScrollFactor(0);
 
-    this.buildTopBar(badgeKey);
+    this.buildTopBar();
     this.buildBossBar();
     this.buildBottomControls();
     this.buildToast();
     this.refresh();
+
+    // Shortcut M -> World Map
+    this.scene.input.keyboard?.on('keydown-M', () => {
+      sfx.click();
+      this.scene.scene.start('WorldMapScene');
+    });
   }
 
-  private buildTopBar(badgeKey: Parameters<typeof t>[0]): void {
+  private buildTopBar(): void {
     const lang = store.state.lang;
 
-    // Top-left panel (HP / QI / Realm)
     const tlBg = this.scene.add.rectangle(160, 56, 290, 88, PALETTE.inkDeep, 0.72);
     tlBg.setStrokeStyle(1.5, PALETTE.goldAntique, 0.55);
     this.root.add(tlBg);
@@ -76,17 +84,14 @@ export class LandscapeHUD {
     });
     this.root.add(this.realmText);
 
-    // HP
     const hpBg = this.scene.add.rectangle(178, 52, 200, 14, 0x261515, 0.95);
     this.hpBar = this.scene.add.rectangle(78, 52, 200, 12, PALETTE.crimsonBright, 1).setOrigin(0, 0.5);
     const hpLbl = this.scene.add.text(30, 44, t('hudHp', lang), { fontSize: '12px', color: HEX.paperWarm });
-    // QI
     const qiBg = this.scene.add.rectangle(178, 72, 200, 12, 0x102826, 0.95);
     this.qiBar = this.scene.add.rectangle(78, 72, 200, 10, PALETTE.jadeGlow, 1).setOrigin(0, 0.5);
     const qiLbl = this.scene.add.text(30, 64, t('hudQi', lang), { fontSize: '12px', color: HEX.jade });
     this.root.add([hpBg, this.hpBar, hpLbl, qiBg, this.qiBar, qiLbl]);
 
-    // Poison badge (below top-left)
     this.poisonText = this.scene.add.text(28, 106, '', {
       fontSize: '13px',
       color: HEX.poison,
@@ -95,42 +100,42 @@ export class LandscapeHUD {
     });
     this.root.add(this.poisonText);
 
-    // Top-center objective banner
-    const tcBg = this.scene.add.rectangle(GAME_WIDTH / 2, 42, 490, 56, PALETTE.inkDeep, 0.68);
-    tcBg.setStrokeStyle(1, PALETTE.jadeGlow, 0.35);
-    const badge = this.scene.add.text(GAME_WIDTH / 2, 26, t(badgeKey, lang), {
-      fontSize: '12px',
-      color: HEX.jade,
-      fontStyle: 'bold',
-    }).setOrigin(0.5);
+    // Top-center objective
+    const tcBg = this.scene.add.rectangle(GAME_WIDTH / 2, 42, 496, 56, PALETTE.inkDeep, 0.7);
+    tcBg.setStrokeStyle(1, PALETTE.jadeGlow, 0.38);
+    this.badgeText = this.scene.add.text(
+      GAME_WIDTH / 2,
+      26,
+      this.badgeFixed ?? t(this.badgeKey!, lang),
+      { fontSize: '12px', color: HEX.jade, fontStyle: 'bold' },
+    ).setOrigin(0.5);
     this.objText = this.scene.add.text(GAME_WIDTH / 2, 50, '', {
-      fontSize: '14px',
+      fontSize: '13px',
       color: HEX.paperWarm,
       align: 'center',
-      wordWrap: { width: 470 },
+      wordWrap: { width: 478 },
     }).setOrigin(0.5);
-    this.root.add([tcBg, badge, this.objText]);
+    this.root.add([tcBg, this.badgeText, this.objText]);
 
-    // Top-right Exposure + Inventory + Controls
-    const trBg = this.scene.add.rectangle(GAME_WIDTH - 165, 56, 300, 88, PALETTE.inkDeep, 0.72);
+    // Top-right panel
+    const trBg = this.scene.add.rectangle(GAME_WIDTH - 170, 56, 310, 88, PALETTE.inkDeep, 0.72);
     trBg.setStrokeStyle(1.5, PALETTE.goldAntique, 0.55);
     this.root.add(trBg);
 
-    const expLbl = this.scene.add.text(GAME_WIDTH - 300, 22, t('hudExposure', lang), {
+    const expLbl = this.scene.add.text(GAME_WIDTH - 310, 22, t('hudExposure', lang), {
       fontSize: '12px',
       color: HEX.gold,
       fontStyle: 'bold',
     });
     const expBg = this.scene.add.rectangle(GAME_WIDTH - 115, 29, 130, 12, 0x221d12, 0.95);
     this.expBar = this.scene.add.rectangle(GAME_WIDTH - 180, 29, 30, 10, PALETTE.goldBright, 1).setOrigin(0, 0.5);
-    this.invText = this.scene.add.text(GAME_WIDTH - 300, 48, '', {
-      fontSize: '13px',
+    this.invText = this.scene.add.text(GAME_WIDTH - 310, 48, '', {
+      fontSize: '12px',
       color: HEX.paperWarm,
     });
     this.root.add([expLbl, expBg, this.expBar, this.invText]);
 
-    // Language & Audio toggles
-    this.langBtnText = this.scene.add.text(GAME_WIDTH - 300, 74, `[ ${t('btnLang', lang)} ]`, {
+    this.langBtnText = this.scene.add.text(GAME_WIDTH - 310, 74, '', {
       fontSize: '12px',
       color: HEX.goldBright,
     }).setInteractive({ useHandCursor: true });
@@ -142,7 +147,7 @@ export class LandscapeHUD {
       this.refresh();
     });
 
-    this.muteBtnText = this.scene.add.text(GAME_WIDTH - 190, 74, '', {
+    this.muteBtnText = this.scene.add.text(GAME_WIDTH - 220, 74, '', {
       fontSize: '12px',
       color: HEX.paperMuted,
     }).setInteractive({ useHandCursor: true });
@@ -152,13 +157,24 @@ export class LandscapeHUD {
       store.save();
       this.refresh();
     });
-    this.root.add([this.langBtnText, this.muteBtnText]);
+
+    const mapBtn = this.scene.add.text(GAME_WIDTH - 108, 74, '[ MAP ]', {
+      fontSize: '12px',
+      color: HEX.jade,
+      fontStyle: 'bold',
+    }).setInteractive({ useHandCursor: true });
+    mapBtn.on('pointerdown', () => {
+      sfx.click();
+      this.scene.scene.start('WorldMapScene');
+    });
+
+    this.root.add([this.langBtnText, this.muteBtnText, mapBtn]);
   }
 
   private buildBossBar(): void {
-    this.bossContainer = this.scene.add.container(GAME_WIDTH / 2, 108).setVisible(false);
-    const bg = this.scene.add.rectangle(0, 0, 520, 40, PALETTE.inkDeep, 0.8);
-    bg.setStrokeStyle(1.5, PALETTE.crimsonBright, 0.7);
+    this.bossContainer = this.scene.add.container(GAME_WIDTH / 2, 106).setVisible(false);
+    const bg = this.scene.add.rectangle(0, 0, 520, 40, PALETTE.inkDeep, 0.82);
+    bg.setStrokeStyle(1.5, PALETTE.crimsonBright, 0.72);
     this.bossNameText = this.scene.add.text(0, -10, '', {
       fontSize: '13px',
       color: HEX.paperWarm,
@@ -172,7 +188,6 @@ export class LandscapeHUD {
   }
 
   private buildBottomControls(): void {
-    // Left thumb virtual joystick
     this.joyBase = this.scene.add.circle(this.joyOrigin.x, this.joyOrigin.y, 64, PALETTE.inkDeep, 0.42);
     this.joyBase.setStrokeStyle(2, PALETTE.goldAntique, 0.45);
     this.joyKnob = this.scene.add.circle(this.joyOrigin.x, this.joyOrigin.y, 26, PALETTE.jadeGlow, 0.5);
@@ -186,9 +201,7 @@ export class LandscapeHUD {
       }
     });
     this.scene.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (p.id === this.joyPointerId) {
-        this.updateJoy(p.x, p.y);
-      }
+      if (p.id === this.joyPointerId) this.updateJoy(p.x, p.y);
     });
     const resetJoy = (p: Phaser.Input.Pointer) => {
       if (p.id === this.joyPointerId) {
@@ -200,18 +213,15 @@ export class LandscapeHUD {
     this.scene.input.on('pointerup', resetJoy);
     this.scene.input.on('pointerupoutside', resetJoy);
 
-    // Bottom-center quick pouch (Pill / Gourd / Interact)
     this.addActionBtn(GAME_WIDTH / 2 - 96, GAME_HEIGHT - 62, 34, 0x3b2c4e, 'touchPill', () => this.cb.onPill?.());
     this.addActionBtn(GAME_WIDTH / 2, GAME_HEIGHT - 62, 38, PALETTE.jadeDeep, 'touchGourd', () => this.cb.onGourd?.());
     this.addActionBtn(GAME_WIDTH / 2 + 96, GAME_HEIGHT - 62, 34, 0x4c4028, 'touchUse', () => this.cb.onInteract?.());
 
-    // Bottom-right thumb arc (Attack, Skill, Talisman, Dash/Chạy Bo)
     this.addActionBtn(GAME_WIDTH - 108, GAME_HEIGHT - 102, 46, PALETTE.crimson, 'touchAtk', () => this.cb.onAttack?.());
     this.addActionBtn(GAME_WIDTH - 208, GAME_HEIGHT - 74, 36, PALETTE.jadeDeep, 'touchSkill', () => this.cb.onSkill?.());
     this.addActionBtn(GAME_WIDTH - 196, GAME_HEIGHT - 166, 36, 0x8d671b, 'touchTali', () => this.cb.onTalisman?.());
     this.addActionBtn(GAME_WIDTH - 96, GAME_HEIGHT - 208, 36, 0x245666, 'touchDash', () => this.cb.onDash?.());
 
-    // Subtle desktop keyboard line
     const hint = this.scene.add.text(GAME_WIDTH / 2, GAME_HEIGHT - 14, t('controlsHint', store.state.lang), {
       fontSize: '11px',
       color: HEX.paperMuted,
@@ -261,14 +271,14 @@ export class LandscapeHUD {
   }
 
   private buildToast(): void {
-    this.toastContainer = this.scene.add.container(GAME_WIDTH / 2, 168).setVisible(false);
-    const bg = this.scene.add.rectangle(0, 0, 620, 48, PALETTE.inkDeep, 0.88);
-    bg.setStrokeStyle(1.5, PALETTE.goldAntique, 0.8);
+    this.toastContainer = this.scene.add.container(GAME_WIDTH / 2, 166).setVisible(false);
+    const bg = this.scene.add.rectangle(0, 0, 640, 48, PALETTE.inkDeep, 0.9);
+    bg.setStrokeStyle(1.5, PALETTE.goldAntique, 0.85);
     this.toastText = this.scene.add.text(0, 0, '', {
       fontSize: '14px',
       color: HEX.paperWarm,
       align: 'center',
-      wordWrap: { width: 590 },
+      wordWrap: { width: 610 },
     }).setOrigin(0.5);
     this.toastContainer.add([bg, this.toastText]);
     this.root.add(this.toastContainer);
@@ -282,6 +292,11 @@ export class LandscapeHUD {
 
   setObjective(msg: string): void {
     this.objText.setText(msg);
+  }
+
+  setBadge(msg: string): void {
+    this.badgeFixed = msg;
+    this.badgeText.setText(msg);
   }
 
   setBoss(name: string, ratio: number, shieldRatio = 0): void {
@@ -303,7 +318,7 @@ export class LandscapeHUD {
   refresh(realmOverride?: string): void {
     const s = store.state;
     const lang = s.lang;
-    this.realmText.setText(realmOverride ?? `${t('realmQi', lang)}${s.realmLevel}`);
+    this.realmText.setText(realmOverride ?? realmDisplayName(s));
     this.hpBar.width = 200 * Phaser.Math.Clamp(s.hp / s.maxHp, 0, 1);
     this.qiBar.width = 200 * Phaser.Math.Clamp(s.qi / s.maxQi, 0, 1);
 
@@ -312,7 +327,7 @@ export class LandscapeHUD {
     this.expBar.setFillStyle(s.exposure >= 65 ? PALETTE.crimsonBright : PALETTE.goldBright);
 
     this.invText.setText(
-      `${t('hudHerbs', lang)}:${s.herbs}  ${t('hudPills', lang)}:${s.pills}  ${t('hudTali', lang)}:${s.talismans}  ${t('hudDew', lang)}:${s.dewCharges}`,
+      `${t('hudHerbs', lang)}:${s.herbs} ${t('hudPills', lang)}:${s.pills} ${t('hudTali', lang)}:${s.talismans} ${t('hudStones', lang)}:${s.spiritStones}`,
     );
 
     if (s.poisonActive) {
@@ -323,8 +338,9 @@ export class LandscapeHUD {
       this.poisonText.setVisible(false);
     }
 
-    this.langBtnText.setText(`[ ${t('btnLang', lang)} ]`);
-    this.muteBtnText.setText(`[ ${t(s.muted ? 'btnSoundOff' : 'btnSoundOn', lang)} ]`);
+    if (this.badgeKey && !this.badgeFixed) this.badgeText.setText(t(this.badgeKey, lang));
+    this.langBtnText.setText(`[${t('btnLang', lang)}]`);
+    this.muteBtnText.setText(`[${s.muted ? '🔇' : '🔊'}]`);
     for (const item of this.buttonLabels) {
       item.btn.setText(t(item.key, lang));
     }
@@ -333,9 +349,7 @@ export class LandscapeHUD {
   update(dt: number): void {
     if (this.toastTimer > 0) {
       this.toastTimer -= dt;
-      if (this.toastTimer <= 0) {
-        this.toastContainer.setVisible(false);
-      }
+      if (this.toastTimer <= 0) this.toastContainer.setVisible(false);
     }
   }
 

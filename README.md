@@ -2,14 +2,14 @@
 
 **Landscape 16:9 2.5D Cultivation Action-RPG** built with **TypeScript + Vite + Phaser 3**, designed for **Web (GitHub Pages)** and **iOS (Capacitor → TestFlight → App Store International, excluding Vietnam)**.
 
-## v0.1 Vertical Slice — Seven-Peak Origin (Act I)
-- **Landscape 1280×720** with iOS safe-area support, touch virtual joystick + thumb action arc, and desktop keyboard controls.
-- **Cold Open Flash-Forward:** 200 years later in the *Shattered Star Sea*, battle the **Abyssal Sea-Beast** with Core-stage bolts before flashing back to the mountain village origin.
-- **Seven-Peak Medicine Valley:** Gather Spirit Herbs, meet *Vo Phi Vu*, *Le Thiet*, and *Physician Mac Sau*, manage the **Poison Countdown**, and wield the **Dew-Jade Gourd** (drip dew → ripen herbs → brew pills → break through Spring Art Lv.4+ → draw talismans).
-- **Boss I — Physician Mac Sau:** Dodge poison rings, shatter his **Possession QTE**, claim the Cultivation Scroll, and awaken **Iron Echo** (AI puppet companion).
-- **Climax — Sunset Peak (Golden-Bell Envoy):** Break his Golden Shield with Talismans while Iron Echo fights beside you, or take the **Retreat Gate ("Chạy Bo")** to secure your loot and drop Exposure.
-- **Bilingual UI:** English (default for international App Store) & Vietnamese toggle (`VI / EN`).
-- **Procedural Audio:** Pentatonic bamboo-zither ambiance & SFX via Web Audio API (zero copyrighted music).
+## v1.0.0 Full Edition — All 10 Chapters (Ep 1–205 Blueprint)
+- **World Map (Ch 1–10):** Play sequentially or jump to any arc covering Episodes 1–205 (shortcut `M` or `[ MAP ]` on HUD).
+- **Ch 1 (Ep 1–6):** Star Sea Cold Open → Medicine Valley → Dew-Jade Gourd alchemy → Boss Mac Sau (Possession QTE) → Golden-Bell Envoy + Iron Echo + Retreat Gate.
+- **Ch 2 (Ep 7–17):** Van An City (Warm Jade poison cure & Thanh Lien Karma), Tam Son Fairy Market (Spirit Stone shop), **Crimson-Wood Extraction Dungeon** (3 Foundation Cores + Exposure-scaled rival AI).
+- **Ch 3 (Ep 18–21):** **Betrayal at Yan Fortress** — Siege Escape (shatter 3 Array Pillars & Chạy Bo out!). Ascends to **Foundation Realm**.
+- **Ch 4–6 (Ep 22–76):** Blood-Spider Cavern + Ally AI → Farewell Sea-Portal → **Golden Core Tribulation** lightning survival. Ascends to **Golden Core Realm**.
+- **Ch 7–8 (Ep 77–152):** **Void-Apex Sanctum** (faction infighting + unlocks **Jade Bamboo Sword Array** & **Gold-Shell Beetle Swarm** + Sea-Beast loop callback!) → Outer Sea Wind-Demon chase (unlocks **Thunder-Wind Wings**).
+- **Ch 9–10 (Ep 153–205):** **Mirror Heart-Demon** duel → **Nascent Soul Realm** + **Silver Moon-Fox** & **Golden Lightning** → **Crimson-Net Arena 10v10** (allies vs Blood-Net anchors & Yin-Corpse Lord finale!).
 
 ## Controls
 - **Touch (iOS):** Left virtual joystick + right thumb arc (`STRIKE`, `SKILL`, `TALI`, `DASH`), center pouch (`PILL`, `GOURD`, `USE`).

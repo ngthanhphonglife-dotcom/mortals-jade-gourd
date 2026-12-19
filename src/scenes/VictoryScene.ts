@@ -62,7 +62,7 @@ export class VictoryScene extends Phaser.Scene {
       [t('statHerbs', lang), `${s.herbsHarvested}`],
       [t('statPills', lang), `${s.pillsCrafted}`],
       [t('statExposure', lang), `${s.exposurePeak}%`],
-      [t('statRetreats', lang), `${s.retreatCount}`],
+      [t('statRetreats', lang), `${s.bossesDefeated}`],
     ];
 
     items.forEach(([label, val], idx) => {

@@ -205,6 +205,9 @@ export class MacSauScene extends Phaser.Scene {
       this.won = true;
       store.state.poisonActive = false;
       store.state.companionUnlocked = true;
+      store.state.artifacts.ironEcho = true;
+      store.state.bossesDefeated++;
+      store.state.spiritStones += 30;
       store.state.talismans += 3;
       store.state.pills += 1;
       store.state.stage = 'peak_kimquang';

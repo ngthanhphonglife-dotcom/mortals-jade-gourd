@@ -202,9 +202,19 @@ export class PeakScene extends Phaser.Scene {
 
     if (this.bossHp <= 0) {
       this.won = true;
-      store.state.stage = 'victory';
+      store.state.bossesDefeated++;
+      store.state.spiritStones += 35;
+      store.unlockChapter(2);
+      store.state.stage = 'market';
       store.save();
-      this.time.delayedCall(900, () => this.scene.start('VictoryScene'));
+      sfx.victory();
+      this.hud.showToast(
+        store.state.lang === 'vi'
+          ? 'Hạ Kim Quang Sứ! Tiến tới Chương 2: Vạn An Thành & Chợ Tiên!'
+          : 'Golden-Bell Envoy defeated! Entering Chapter 2: Van An City & Market!',
+        2.2,
+      );
+      this.time.delayedCall(1700, () => this.scene.start('MarketScene'));
     }
   }
 

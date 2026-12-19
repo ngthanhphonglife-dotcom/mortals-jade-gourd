@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, HEX, PALETTE } from '../core/constants';
 import { t } from '../core/i18n';
-import { store } from '../core/state';
+import { chapterToSceneKey, store } from '../core/state';
 import { sfx } from '../core/audio';
 import { registerGameTextures } from '../game/textures';
 
@@ -12,6 +12,7 @@ export class TitleScene extends Phaser.Scene {
   private contText?: Phaser.GameObjects.Text;
   private langText!: Phaser.GameObjects.Text;
   private audioText!: Phaser.GameObjects.Text;
+  private mapText!: Phaser.GameObjects.Text;
   private hintText!: Phaser.GameObjects.Text;
 
   constructor() {
@@ -121,11 +122,12 @@ export class TitleScene extends Phaser.Scene {
     });
 
     // Continue button (if save exists)
+    let nextY = 446;
     if (store.hasSave && store.state.stage !== 'title' && store.state.stage !== 'victory') {
-      const contBg = this.add.rectangle(262, 452, 280, 52, PALETTE.inkDeep, 0.78).setInteractive({ useHandCursor: true });
+      const contBg = this.add.rectangle(262, nextY, 280, 48, PALETTE.inkDeep, 0.78).setInteractive({ useHandCursor: true });
       contBg.setStrokeStyle(1.5, PALETTE.goldAntique, 0.7);
-      this.contText = this.add.text(262, 452, t('btnContinue', lang), {
-        fontSize: '17px',
+      this.contText = this.add.text(262, nextY, t('btnContinue', lang), {
+        fontSize: '16px',
         color: HEX.goldBright,
         fontStyle: 'bold',
       }).setOrigin(0.5);
@@ -133,20 +135,29 @@ export class TitleScene extends Phaser.Scene {
         sfx.unlock();
         sfx.startBgm();
         sfx.click();
-        const target =
-          store.state.stage === 'boss_macsau'
-            ? 'MacSauScene'
-            : store.state.stage === 'peak_kimquang'
-              ? 'PeakScene'
-              : store.state.stage === 'prologue'
-                ? 'PrologueScene'
-                : 'ValleyScene';
-        this.scene.start(target);
+        const key = chapterToSceneKey(store.state.stage);
+        this.scene.start(key, { stage: store.state.stage });
       });
+      nextY += 58;
     }
 
+    // World Map (Ch 1–10 / Ep 1–205) button
+    const mapBg = this.add.rectangle(262, nextY, 280, 48, 0x162f2b, 0.88).setInteractive({ useHandCursor: true });
+    mapBg.setStrokeStyle(1.5, PALETTE.jadeGlow, 0.75);
+    this.mapText = this.add.text(262, nextY, t('btnMap', lang), {
+      fontSize: '15px',
+      color: HEX.jade,
+      fontStyle: 'bold',
+    }).setOrigin(0.5);
+    mapBg.on('pointerdown', () => {
+      sfx.unlock();
+      sfx.startBgm();
+      sfx.click();
+      this.scene.start('WorldMapScene');
+    });
+
     // Bottom utility bar
-    this.langText = this.add.text(124, 536, `[ ${t('btnLang', lang)} ]`, {
+    this.langText = this.add.text(124, nextY + 46, `[ ${t('btnLang', lang)} ]`, {
       fontSize: '15px',
       color: HEX.goldBright,
     }).setInteractive({ useHandCursor: true });
@@ -158,7 +169,7 @@ export class TitleScene extends Phaser.Scene {
       this.refreshText();
     });
 
-    this.audioText = this.add.text(248, 536, `[ ${t(store.state.muted ? 'btnSoundOff' : 'btnSoundOn', lang)} ]`, {
+    this.audioText = this.add.text(248, nextY + 46, `[ ${t(store.state.muted ? 'btnSoundOff' : 'btnSoundOn', lang)} ]`, {
       fontSize: '15px',
       color: HEX.paperMuted,
     }).setInteractive({ useHandCursor: true });
@@ -201,6 +212,7 @@ export class TitleScene extends Phaser.Scene {
     this.subText.setText(t('titleSub', lang));
     this.playText.setText(t('btnPlay', lang));
     this.contText?.setText(t('btnContinue', lang));
+    this.mapText.setText(t('btnMap', lang));
     this.langText.setText(`[ ${t('btnLang', lang)} ]`);
     this.audioText.setText(`[ ${t(store.state.muted ? 'btnSoundOff' : 'btnSoundOn', lang)} ]`);
     this.hintText.setText(t('controlsHint', lang));
